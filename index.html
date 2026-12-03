@@ -3,15 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Project Infinium</title>
-<!--
-	The loading screen players see while they join (the server's sv_loadingurl). Garry's Mod shows this page and
-	calls the functions at the bottom as the join goes on. The default branch of the game shows it in a very old
-	browser, so this page uses only old, plain HTML, CSS and JavaScript: no flexbox, no grid, no let/const, no arrow
-	functions. Hosted on its own public web address (it cannot be served from the game server); see README.md.
 
-	Five pictures (slide1.jpg to slide5.jpg) fade one into the next behind the yellow Project Infinium logo
-	(logo.png); along the bottom, what the join is doing and a tip.
--->
 <style>
 	html, body {
 		margin: 0;
@@ -41,7 +33,6 @@
 		opacity: 1;
 	}
 
-	/* Darker in the middle behind the logo, and at the bottom behind the band, so both read on any picture. */
 	#shade {
 		position: absolute;
 		left: 0; top: 0; right: 0; bottom: 0;
@@ -146,7 +137,6 @@
 		transition: width 0.4s ease;
 	}
 
-	/* Before the game says how many files there are: a block that runs to and fro. */
 	#bar.waiting #fill {
 		width: 22%;
 		-webkit-animation: wander 1.6s ease-in-out infinite alternate;
@@ -269,7 +259,6 @@
 		"This is Rome in 1939. Stay in character, and treat others as people of their time would."
 	];
 
-	// How long each picture stays, in milliseconds (the fade is 1.6 seconds of it).
 	var SLIDE_TIME = 7000;
 
 	function byId(id) {
@@ -296,7 +285,6 @@
 
 	setInterval(nextSlide, SLIDE_TIME);
 
-	// The tips, in a random order, one every eight seconds.
 	var order = [];
 	var next = 0;
 
@@ -328,7 +316,6 @@
 	next = 1;
 	setInterval(showTip, 8000);
 
-	// What the game tells the page while the player joins.
 	var total = 0;
 	var needed = 0;
 
@@ -365,7 +352,6 @@
 	function DownloadingFile(name) {
 		name = String(name || "");
 
-		// The end of a long path is the part worth reading.
 		if (name.length > 90) {
 			name = "…" + name.substr(name.length - 89);
 		}
@@ -377,7 +363,6 @@
 		status = String(status || "");
 		setText("status", status);
 
-		// Workshop downloads and mounting come as status lines only, without a count of files.
 		if (status.indexOf("Workshop") === 0 || status.indexOf("Mounting") === 0) {
 			total = 0;
 			drawBar();
