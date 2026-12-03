@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project Infinium</title>
+<!--
+	The loading screen players see while they join (the server's sv_loadingurl). Garry's Mod shows this page and
+	calls the functions at the bottom as the join goes on. The default branch of the game shows it in a very old
+	browser, so this page uses only old, plain HTML, CSS and JavaScript: no flexbox, no grid, no let/const, no arrow
+	functions. Hosted on its own public web address (it cannot be served from the game server); see README.md.
+
+	Five pictures (slide1.jpg to slide5.jpg) fade one into the next behind the yellow Project Infinium logo
+	(logo.png); along the bottom, what the join is doing and a tip.
+-->
+<style>
+	html, body {
+		margin: 0;
+		padding: 0;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+		background: #0b0d0c;
+		color: #f3ead2;
+		font-family: Georgia, "Times New Roman", serif;
+	}
+
+	.slide {
+		position: absolute;
+		left: 0; top: 0; right: 0; bottom: 0;
+		background-color: #0b0d0c;
+		background-position: center center;
+		background-repeat: no-repeat;
+		-webkit-background-size: cover;
+		background-size: cover;
+		opacity: 0;
+		-webkit-transition: opacity 1.6s ease;
+		transition: opacity 1.6s ease;
+	}
+
+	.slide.on {
+		opacity: 1;
+	}
+
+	/* Darker in the middle behind the logo, and at the bottom behind the band, so both read on any picture. */
+	#shade {
+		position: absolute;
+		left: 0; top: 0; right: 0; bottom: 0;
+		background: rgba(0, 0, 0, 0.35);
+		background: -webkit-radial-gradient(center, ellipse cover, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.15) 45%, rgba(0, 0, 0, 0.55) 100%);
+		background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.15) 45%, rgba(0, 0, 0, 0.55) 100%);
+	}
+
+	#fade {
+		position: absolute;
+		left: 0; right: 0; bottom: 0;
+		height: 320px;
+		background: -webkit-linear-gradient(top, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.85) 100%);
+		background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.85) 100%);
+	}
+
+	#centre {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 50%;
+		margin-top: -175px;
+		text-align: center;
+	}
+
+	#logo {
+		display: block;
+		width: 342px;
+		height: 170px;
+		margin: 0 auto;
+	}
+
+	h1 {
+		margin: 14px 0 0 0;
+		font-size: 40px;
+		font-weight: normal;
+		letter-spacing: 12px;
+		text-transform: uppercase;
+		color: #f3ead2;
+		text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.9);
+	}
+
+	#tagline {
+		margin-top: 8px;
+		font-size: 17px;
+		font-style: italic;
+		letter-spacing: 1px;
+		color: #e2d6b8;
+		text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
+	}
+
+	#band {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background: rgba(8, 10, 9, 0.78);
+		border-top: 2px solid #7a1e22;
+		padding: 16px 0 12px 0;
+	}
+
+	#inner {
+		width: 820px;
+		margin: 0 auto;
+	}
+
+	#statusrow {
+		font-family: Arial, Helvetica, sans-serif;
+		font-size: 15px;
+		height: 20px;
+		overflow: hidden;
+	}
+
+	#status {
+		float: left;
+		width: 640px;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		color: #f3ead2;
+	}
+
+	#count {
+		float: right;
+		color: #b9b09a;
+	}
+
+	#bar {
+		position: relative;
+		height: 8px;
+		margin: 8px 0 6px 0;
+		background: rgba(255, 255, 255, 0.12);
+		overflow: hidden;
+	}
+
+	#fill {
+		position: absolute;
+		left: 0; top: 0; bottom: 0;
+		width: 0;
+		background: #f2e01b;
+		-webkit-transition: width 0.4s ease;
+		transition: width 0.4s ease;
+	}
+
+	/* Before the game says how many files there are: a block that runs to and fro. */
+	#bar.waiting #fill {
+		width: 22%;
+		-webkit-animation: wander 1.6s ease-in-out infinite alternate;
+		animation: wander 1.6s ease-in-out infinite alternate;
+	}
+
+	@-webkit-keyframes wander {
+		from { left: 0; }
+		to { left: 78%; }
+	}
+
+	@keyframes wander {
+		from { left: 0; }
+		to { left: 78%; }
+	}
+
+	#detail {
+		font-family: Arial, Helvetica, sans-serif;
+		font-size: 12px;
+		color: #9d968a;
+		height: 16px;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	#tipbox {
+		margin-top: 12px;
+		text-align: center;
+		height: 48px;
+	}
+
+	#tiplabel {
+		font-size: 11px;
+		letter-spacing: 3px;
+		text-transform: uppercase;
+		color: #f2e01b;
+		margin-bottom: 4px;
+	}
+
+	#tip {
+		font-size: 16px;
+		line-height: 22px;
+		color: #f3ead2;
+		opacity: 1;
+		-webkit-transition: opacity 0.5s ease;
+		transition: opacity 0.5s ease;
+	}
+
+	#tip.hidden {
+		opacity: 0;
+	}
+
+	#foot {
+		font-family: Arial, Helvetica, sans-serif;
+		font-size: 11px;
+		color: #7f796f;
+		margin-top: 8px;
+		overflow: hidden;
+	}
+
+	#foot .left {
+		float: left;
+	}
+
+	#foot .right {
+		float: right;
+	}
+</style>
+</head>
+<body>
+	<div class="slide on" style="background-image: url('slide1.jpg');"></div>
+	<div class="slide" style="background-image: url('slide2.jpg');"></div>
+	<div class="slide" style="background-image: url('slide3.jpg');"></div>
+	<div class="slide" style="background-image: url('slide4.jpg');"></div>
+	<div class="slide" style="background-image: url('slide5.jpg');"></div>
+	<div id="shade"></div>
+	<div id="fade"></div>
+
+	<div id="centre">
+		<img id="logo" src="logo.png" alt="">
+		<h1>Project Infinium</h1>
+		<div id="tagline">Fascist Italy &middot; Government and Mafia Roleplay &middot; Roma, 1939</div>
+	</div>
+
+	<div id="band">
+		<div id="inner">
+			<div id="statusrow">
+				<span id="status">Joining the server&hellip;</span>
+				<span id="count"></span>
+			</div>
+			<div id="bar" class="waiting"><div id="fill"></div></div>
+			<div id="detail">The first time you join, the game downloads our content packs, about 3 GB. After that it is much quicker.</div>
+
+			<div id="tipbox">
+				<div id="tiplabel">Good to know</div>
+				<div id="tip"></div>
+			</div>
+
+			<div id="foot">
+				<span class="left" id="server"></span>
+				<span class="right" id="map"></span>
+			</div>
+		</div>
+	</div>
+
+<script>
+	var TIPS = [
+		"F1 opens the menu: your character, your inventory and the settings.",
+		"Nobody knows your name until you introduce yourself. Look at someone and press F3.",
+		"Hold C, point at a person and right-click: search, handcuffs, licences, teaching a recipe.",
+		"Press F2 on a door to see the building, and whether it is for sale.",
+		"F7 opens your journal: your trades, your recipes and your reputation.",
+		"F4 switches the camera between first and third person.",
+		"Need staff? Type /Report and say what happened.",
+		"Open an account at a banker. Your pay can go straight into it, and its deposit box keeps your goods.",
+		"Cash you carry can be taken from you only while you are restrained. Money in the bank is safe.",
+		"A gun you have equipped is lost if you die. Guns kept in the inventory are not.",
+		"Anything left lying on the ground is gone after an hour.",
+		"This is Rome in 1939. Stay in character, and treat others as people of their time would."
+	];
+
+	// How long each picture stays, in milliseconds (the fade is 1.6 seconds of it).
+	var SLIDE_TIME = 7000;
+
+	function byId(id) {
+		return document.getElementById(id);
+	}
+
+	function setText(id, text) {
+		byId(id).textContent = text || "";
+	}
+
+	// The pictures, one after the other.
+	var slides = document.getElementsByClassName ? document.getElementsByClassName("slide") : [];
+	var current = 0;
+
+	function nextSlide() {
+		if (slides.length < 2) {
+			return;
+		}
+
+		slides[current].className = "slide";
+		current = (current + 1) % slides.length;
+		slides[current].className = "slide on";
+	}
+
+	setInterval(nextSlide, SLIDE_TIME);
+
+	// The tips, in a random order, one every eight seconds.
+	var order = [];
+	var next = 0;
+
+	for (var i = 0; i < TIPS.length; i++) {
+		order.push(i);
+	}
+
+	for (var j = order.length - 1; j > 0; j--) {
+		var k = Math.floor(Math.random() * (j + 1));
+		var swap = order[j];
+
+		order[j] = order[k];
+		order[k] = swap;
+	}
+
+	function showTip() {
+		var tip = byId("tip");
+
+		tip.className = "hidden";
+
+		setTimeout(function () {
+			setText("tip", TIPS[order[next]]);
+			next = (next + 1) % order.length;
+			tip.className = "";
+		}, 500);
+	}
+
+	setText("tip", TIPS[order[0]]);
+	next = 1;
+	setInterval(showTip, 8000);
+
+	// What the game tells the page while the player joins.
+	var total = 0;
+	var needed = 0;
+
+	function drawBar() {
+		var bar = byId("bar");
+
+		if (total > 0) {
+			bar.className = "";
+			byId("fill").style.width = Math.max(0, Math.min(100, (total - needed) / total * 100)) + "%";
+			setText("count", (total - needed) + " / " + total + " files");
+		} else {
+			bar.className = "waiting";
+			byId("fill").style.width = "";
+			setText("count", "");
+		}
+	}
+
+	// Called once, as the page opens.
+	function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode, volume, language) {
+		setText("server", servername);
+		setText("map", mapname ? ("Map: " + mapname) : "");
+	}
+
+	function SetFilesTotal(count) {
+		total = Number(count) || 0;
+		drawBar();
+	}
+
+	function SetFilesNeeded(count) {
+		needed = Number(count) || 0;
+		drawBar();
+	}
+
+	function DownloadingFile(name) {
+		name = String(name || "");
+
+		// The end of a long path is the part worth reading.
+		if (name.length > 90) {
+			name = "…" + name.substr(name.length - 89);
+		}
+
+		setText("detail", "Downloading " + name);
+	}
+
+	function SetStatusChanged(status) {
+		status = String(status || "");
+		setText("status", status);
+
+		// Workshop downloads and mounting come as status lines only, without a count of files.
+		if (status.indexOf("Workshop") === 0 || status.indexOf("Mounting") === 0) {
+			total = 0;
+			drawBar();
+		}
+	}
+
+	drawBar();
+</script>
+</body>
+</html>
